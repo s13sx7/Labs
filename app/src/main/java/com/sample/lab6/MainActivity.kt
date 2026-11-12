@@ -36,6 +36,82 @@ data class Question(val text: String, val answer: Boolean)
 @Preview
 @Composable
 fun GeoQuizApp(modifier: Modifier = Modifier) {
+    // Список вопросов
+    val questions = remember {
+        listOf(
+            Question("Canberra is the capital of Australia.", true),
+            Question("The Pacific Ocean is larger than the Atlantic Ocean.", true),
+            Question("The Suez Canal connects the Red Sea and the Indian Ocean.", false),
+            Question("The source of the Nile River is in Egypt.", false),
+            Question("The Amazon River is the longest river in the Americas.", true),
+            Question("Lake Baikal is the world's oldest and deepest freshwater lake.", true)
+        )
+    }
+
+    var currentQuestionIndex by remember { mutableStateOf(0) }
+    var userAnswers by remember { mutableStateOf(List(questions.size) { null as Boolean? }) }
+    var correctAnswersCount by remember { mutableStateOf(0) }
+    var showResult by remember { mutableStateOf(false) }
+
+
+    // Эффект для показа ФИНАЛЬНОГО результата после последнего вопроса
+    LaunchedEffect(currentQuestionIndex, userAnswers[currentQuestionIndex]) {
+        // Срабатывает, когда мы на последнем вопросе и на него только что ответили
+        if (currentQuestionIndex == questions.size - 1 && userAnswers[currentQuestionIndex] != null) {
+            showResult = true
+        }
+    }
+
+    if (showResult) {
+        ResultScreen(
+            correctAnswers = correctAnswersCount,
+            totalQuestions = questions.size,
+            onRetry = {
+                // Сброс состояния для новой игры
+                currentQuestionIndex = 0
+                userAnswers = List(questions.size) { null }
+                correctAnswersCount = 0
+                showResult = false
+            }
+        )
+    } else {
+        QuizScreen(
+            question = questions[currentQuestionIndex],
+            hasAnswered = userAnswers[currentQuestionIndex] != null,
+            isLastQuestion = currentQuestionIndex == questions.size - 1,
+            onAnswer = { userAnswer ->
+                // Проверяем ответ и сохраняем его
+                if (userAnswer == questions[currentQuestionIndex].answer) {
+                    correctAnswersCount++
+                }
+                userAnswers = userAnswers.toMutableList().also { it[currentQuestionIndex] = userAnswer }
+            },
+            onNext = {
+                if (currentQuestionIndex < questions.size - 1) {
+                    currentQuestionIndex++
+                }
+            },
+        )
+    }
+}
+
+@Composable
+fun QuizScreen(
+    question: Question,
+    hasAnswered: Boolean,
+    isLastQuestion: Boolean,
+    onAnswer: (Boolean) -> Unit,
+    onNext: () -> Unit,
+) {
 
 }
 
+
+@Composable
+fun ResultScreen(
+    correctAnswers: Int,
+    totalQuestions: Int,
+    onRetry: () -> Unit
+) {
+
+}
