@@ -54,6 +54,7 @@ fun GeoQuizApp(modifier: Modifier = Modifier) {
     var showResult by remember { mutableStateOf(false) }
 
 
+    //new
     // Эффект для показа ФИНАЛЬНОГО результата после последнего вопроса
     LaunchedEffect(currentQuestionIndex, userAnswers[currentQuestionIndex]) {
         // Срабатывает, когда мы на последнем вопросе и на него только что ответили
