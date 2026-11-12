@@ -22,9 +22,20 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab6Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-
+                    GeoQuizApp(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
     }
 }
+
+// --- Модель данных ---
+data class Question(val text: String, val answer: Boolean)
+
+// --- Главный хост приложения ---
+@Preview
+@Composable
+fun GeoQuizApp(modifier: Modifier = Modifier) {
+
+}
+
