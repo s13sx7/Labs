@@ -103,7 +103,56 @@ fun QuizScreen(
     onAnswer: (Boolean) -> Unit,
     onNext: () -> Unit,
 ) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(16.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = question.text,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 32.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Button(
+                    onClick = { onAnswer(true) },
+                    modifier = Modifier.alpha(if (hasAnswered) 0f else 1f)
+                ) {
+                    Text("TRUE")
+                }
+
+                Button(
+                    onClick = { onAnswer(false) },
+                    modifier = Modifier.alpha(if (hasAnswered) 0f else 1f)
+                ) {
+                    Text("FALSE")
+                }
+            }
+
+            val nextButtonAlpha = if (hasAnswered && isLastQuestion) 0f else 1f
+            Button(
+                onClick = onNext,
+                enabled = hasAnswered && !isLastQuestion,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(nextButtonAlpha)
+            ) {
+                Text("NEXT")
+            }
+        }
+    }
 }
 
 
@@ -113,5 +162,26 @@ fun ResultScreen(
     totalQuestions: Int,
     onRetry: () -> Unit
 ) {
-
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Тест завершён!",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            Text(
+                text = "Правильных ответов: $correctAnswers из $totalQuestions",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
+            Button(onClick = onRetry) {
+                Text("Пройти ещё раз")
+            }
+        }
+    }
 }
