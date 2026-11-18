@@ -7,7 +7,7 @@ import androidx.room.Query
 @Dao
 interface ProductDao {
     @Insert
-    fun insetProduct(product: Product)
+    fun insertProduct(product: Product)
 
     @Query("SELECT * FROM products WHERE productName = :name")
     fun findProduct(name: String): List<Product>
