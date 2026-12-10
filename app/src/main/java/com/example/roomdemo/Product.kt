@@ -5,8 +5,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity
-class Product {
+@Entity(tableName = "products")
+class Product{
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name="productld")
     var id: Int = 0;
