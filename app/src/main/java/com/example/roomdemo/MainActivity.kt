@@ -52,7 +52,8 @@ class MainActivity : ComponentActivity() {
                         )
                     ScreenSetup(modifier = Modifier.padding(innerPadding),
                         viewModel = viewModel
-                    );
+                        );
+                    }
                 }
             }
         }
@@ -76,7 +77,15 @@ fun MainScreen(modifier: Modifier = Modifier,
                viewModel: MainViewModel
                 )
 {
-
+    var productName by remember { mutableStateOf("") }
+    var productQuantity by remember { mutableStateOf("") }
+    var searching by remember { mutableStateOf(false) }
+    val onProductTextChange = { text : String ->
+        productName = text
+    }
+    val onQuantityTextChange = { text : String ->
+        productQuantity = text
+    }
 }
 
 @Composable
