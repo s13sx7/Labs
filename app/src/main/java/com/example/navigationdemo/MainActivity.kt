@@ -37,20 +37,33 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(HomeScreen)
-    NavDisplay(
-        backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        entryProvider = entryProvider {
-        }
-    )
     val onNavigation: (NavKey) -> Unit = {
         backStack.add(it)
     }
+
     val onClearBackStack: () -> Unit = {
         while (backStack.size > 1) {
             backStack.removeLastOrNull()
         }
     }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            entry<HomeScreen> {
+                Home(onNavigation)
+            }
+            entry<WelcomeScreen>(
+                metadata = mapOf("extraDataKey" to "extraDataValue")
+            ) { key ->
+                Welcome(onNavigation, key.name)
+            }
+            entry<ProfileScreen> {
+                Profile(onClearBackStack)
+            }
+        }
+    )
 }
 @Preview(showBackground = true)
 
