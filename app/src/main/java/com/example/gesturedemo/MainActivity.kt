@@ -167,11 +167,13 @@ private fun DemoScaffold(
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
-        content(
-            Modifier
+        Box(
+            modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-        )
+        ) {
+            content(Modifier)
+        }
     }
 }
 
