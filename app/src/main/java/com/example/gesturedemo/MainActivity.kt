@@ -2,6 +2,7 @@ package com.example.gesturedemo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
@@ -17,18 +18,24 @@ import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,9 +69,110 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class Demo(val title: String, val description: String) {
+    CLICK("ClickDemo", "Клик по компоненту через Modifier.clickable"),
+    TAP_PRESS("TapPressDemo", "Жесты касания: onPress, onTap, onDoubleTap и onLongPress"),
+    DRAG("DragDemo", "Горизонтальное перетаскивание через draggable"),
+    POINTER_INPUT_DRAG("PointerInputDrag", "Свободное перетаскивание через detectDragGestures"),
+    SCROLLABLE("ScrollableModifier", "Прокрутка через Modifier.scrollable"),
+    SCROLL_MODIFIERS("ScrollModifiers", "Прокрутка изображения через verticalScroll и horizontalScroll"),
+    MULTI_TOUCH("MultiTouchDemo", "Масштабирование, вращение и перемещение через transformable")
+}
+
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
-    MultiTouchDemo(modifier)
+    var selectedDemo by remember { mutableStateOf<Demo?>(null) }
+    val demo = selectedDemo
+
+    if (demo == null) {
+        DemoList(modifier = modifier, onDemoSelected = { selectedDemo = it })
+    } else {
+        BackHandler { selectedDemo = null }
+        DemoScaffold(title = demo.title, onBack = { selectedDemo = null }) { contentModifier ->
+            when (demo) {
+                Demo.CLICK -> ClickDemo(contentModifier)
+                Demo.TAP_PRESS -> TapPressDemo(contentModifier)
+                Demo.DRAG -> DragDemo(contentModifier)
+                Demo.POINTER_INPUT_DRAG -> PointerInputDrag(contentModifier)
+                Demo.SCROLLABLE -> ScrollableModifier(contentModifier)
+                Demo.SCROLL_MODIFIERS -> ScrollModifiers(contentModifier)
+                Demo.MULTI_TOUCH -> MultiTouchDemo(contentModifier)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoList(
+    modifier: Modifier = Modifier,
+    onDemoSelected: (Demo) -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "GestureDemo",
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text(
+            text = "Выберите демонстрацию жестов",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Demo.entries.forEach { demo ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onDemoSelected(demo) }
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = demo.title,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = demo.description,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoScaffold(
+    title: String,
+    onBack: () -> Unit,
+    content: @Composable (Modifier) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+        ) {
+            TextButton(onClick = onBack) {
+                Text("← Назад")
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+        content(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        )
+    }
 }
 
 @Composable
