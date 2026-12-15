@@ -15,7 +15,10 @@ object PriceDataRepo {
     fun update() {
         previousPrice = currentPrice.value
         _currentPrice.value = Random.nextInt(20, 35) + Random.nextFloat()
-        change = ((_currentPrice.value - previousPrice)
-                / previousPrice * 100).toInt()
+        change = if (previousPrice == 0f) {
+            0
+        } else {
+            ((_currentPrice.value - previousPrice) / previousPrice * 100).toInt()
+        }
     }
 }
