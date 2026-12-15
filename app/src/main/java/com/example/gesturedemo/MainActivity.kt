@@ -320,7 +320,7 @@ fun MultiTouchDemo(modifier: Modifier = Modifier) {
     var angle by remember { mutableStateOf(0f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
-    val state = rememberTransformableState { _, scaleChange, offsetChange, rotationChange ->
+    val state = rememberTransformableState { scaleChange, offsetChange, rotationChange ->
         scale *= scaleChange
         angle += rotationChange
         offset += offsetChange
